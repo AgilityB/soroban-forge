@@ -136,8 +136,8 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Install stellar-cli
         # Pinned prebuilt binary: unpinned `cargo install` compiles for ~10
-        # minutes and tracks latest (28.1.0 needs libdbus, absent on runners).
-        # 28.0.0 matches the locally verified build toolchain.
+        # minutes and tracks latest. 30.1.0 matches the soroban-sdk 30.x
+        # toolchain required by this workspace.
         run: |
           mkdir -p "$HOME/.local/bin"
           curl --proto '=https' --tlsv1.2 -sSfL \
@@ -147,6 +147,13 @@ jobs:
           "$HOME/.local/bin/stellar" --version
       # soroban-sdk 30 requires stellar-cli 30+ to build contracts with
       # spec-shaking v2. Build only the contract crates for the WASM target;
+            https://github.com/stellar/stellar-cli/releases/download/v30.1.0/stellar-cli-30.1.0-x86_64-unknown-linux-gnu.tar.gz \
+            | tar -xz -C "$HOME/.local/bin"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/stellar" --version
+      # soroban-sdk requires a spec-shaking build system (stellar-cli
+      # 25.2+); plain `cargo build --target wasm32v1-none` is rejected by the
+      # SDK build script. Build only the contract crates for the WASM target;
       # shared/test-utils are not deployable artifacts. NOTE: keep this list
       # in sync with the contract crates added to the workspace.
       - name: Build contract WASM artifacts
@@ -209,6 +216,7 @@ jobs:
           curl --proto '=https' --tlsv1.2 -sSfL \
             https://github.com/stellar/stellar-cli/releases/download/v30.0.1/stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz \
             https://github.com/stellar/stellar-cli/releases/download/v28.0.0/stellar-cli-28.0.0-x86_64-unknown-linux-gnu.tar.gz \
+            https://github.com/stellar/stellar-cli/releases/download/v30.1.0/stellar-cli-30.1.0-x86_64-unknown-linux-gnu.tar.gz \
             | tar -xz -C "$HOME/.local/bin"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/stellar" --version
@@ -240,12 +248,13 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Install stellar-cli
         # Pinned prebuilt binary: unpinned `cargo install` compiles for ~10
-        # minutes and tracks latest (28.1.0 needs libdbus, absent on runners).
-        # 28.0.0 matches the locally verified build toolchain.
+        # minutes and tracks latest. 30.1.0 matches the soroban-sdk 30.x
+        # toolchain required by this workspace.
         run: |
           mkdir -p "$HOME/.local/bin"
           curl --proto '=https' --tlsv1.2 -sSfL \
             https://github.com/stellar/stellar-cli/releases/download/v30.0.1/stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz \
+            https://github.com/stellar/stellar-cli/releases/download/v30.1.0/stellar-cli-30.1.0-x86_64-unknown-linux-gnu.tar.gz \
             | tar -xz -C "$HOME/.local/bin"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/stellar" --version
