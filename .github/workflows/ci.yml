@@ -141,13 +141,12 @@ jobs:
         run: |
           mkdir -p "$HOME/.local/bin"
           curl --proto '=https' --tlsv1.2 -sSfL \
-            https://github.com/stellar/stellar-cli/releases/download/v28.0.0/stellar-cli-28.0.0-x86_64-unknown-linux-gnu.tar.gz \
+            https://github.com/stellar/stellar-cli/releases/download/v30.0.1/stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz \
             | tar -xz -C "$HOME/.local/bin"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/stellar" --version
-      # soroban-sdk 28 requires a spec-shaking build system (stellar-cli
-      # 25.2+); plain `cargo build --target wasm32v1-none` is rejected by the
-      # SDK build script. Build only the contract crates for the WASM target;
+      # soroban-sdk 30 requires stellar-cli 30+ to build contracts with
+      # spec-shaking v2. Build only the contract crates for the WASM target;
       # shared/test-utils are not deployable artifacts. NOTE: keep this list
       # in sync with the contract crates added to the workspace.
       - name: Build contract WASM artifacts
@@ -208,7 +207,7 @@ jobs:
         run: |
           mkdir -p "$HOME/.local/bin"
           curl --proto '=https' --tlsv1.2 -sSfL \
-            https://github.com/stellar/stellar-cli/releases/download/v28.0.0/stellar-cli-28.0.0-x86_64-unknown-linux-gnu.tar.gz \
+            https://github.com/stellar/stellar-cli/releases/download/v30.0.1/stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz \
             | tar -xz -C "$HOME/.local/bin"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/stellar" --version
@@ -245,7 +244,7 @@ jobs:
         run: |
           mkdir -p "$HOME/.local/bin"
           curl --proto '=https' --tlsv1.2 -sSfL \
-            https://github.com/stellar/stellar-cli/releases/download/v28.0.0/stellar-cli-28.0.0-x86_64-unknown-linux-gnu.tar.gz \
+            https://github.com/stellar/stellar-cli/releases/download/v30.0.1/stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz \
             | tar -xz -C "$HOME/.local/bin"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/stellar" --version
