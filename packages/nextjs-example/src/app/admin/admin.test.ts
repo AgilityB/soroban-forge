@@ -12,7 +12,6 @@ import {
   isValidSession,
   verifyPassword,
 } from "./session.ts";
-import { applicationMessage, findPerson, interestByIssue, latestReviews, mergeBlocker, peopleIndex, personIssueNumbers, summarizeChecks, type MergeFacts } from "./logic.ts";
 import { applicationMessage, checksDone, checksState, findPerson, interestByIssue, latestReviews, mergeBlocker, peopleIndex, personIssueNumbers, summarizeChecks, type MergeFacts } from "./logic.ts";
 
 const SECRET = "a".repeat(40);
@@ -60,14 +59,6 @@ test("five wrong passwords lock that visitor out for fifteen minutes", () => {
   assert.equal(limiter.secondsLocked("1.2.3.4", NOW), 0);
 });
 
-test("checks are counted as passed, failed or still running", () => {
-  const summary = summarizeChecks([
-    { name: "build", status: "completed", conclusion: "success" },
-    { name: "docs", status: "completed", conclusion: "skipped" },
-    { name: "lint", status: "completed", conclusion: "failure" },
-    { name: "test", status: "in_progress", conclusion: null },
-  ]);
-  assert.deepEqual(summary, { passed: 2, failed: 1, pending: 1, failing: ["lint"] });
 test("checks are counted as passed, skipped, failed, running or queued", () => {
   const summary = summarizeChecks([
     { name: "build", status: "completed", conclusion: "success" },
@@ -168,15 +159,12 @@ test("merging is refused with a plain reason until GitHub would accept it", () =
     base: "develop",
     draft: false,
     mergeableState: "clean",
-    checks: { passed: 5, failed: 0, pending: 0, failing: [] },
     checks: summarizeChecks([{ name: "build", status: "completed", conclusion: "success" }]),
     approvals: 1,
   };
   assert.equal(mergeBlocker(ready), null);
   assert.match(mergeBlocker({ ...ready, base: "main" }) ?? "", /Only pull requests into develop/);
   assert.equal(mergeBlocker({ ...ready, draft: true }), "Still a draft");
-  assert.equal(mergeBlocker({ ...ready, checks: { passed: 4, failed: 1, pending: 0, failing: ["lint"] } }), "Failing: lint");
-  assert.equal(mergeBlocker({ ...ready, checks: { passed: 4, failed: 0, pending: 1, failing: [] } }), "Checks are still running");
   assert.equal(mergeBlocker({ ...ready, checks: summarizeChecks([{ name: "lint", status: "completed", conclusion: "failure" }]) }), "Failing: lint");
   assert.equal(mergeBlocker({ ...ready, checks: summarizeChecks([{ name: "test", status: "in_progress", conclusion: null }]) }), "Checks are still running");
   assert.equal(mergeBlocker({ ...ready, mergeableState: "dirty" }), "Has merge conflicts");

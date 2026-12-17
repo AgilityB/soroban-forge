@@ -1,18 +1,5 @@
 export const MERGE_BASE = "develop";
 
-export type CheckRun = { name: string; status: string; conclusion: string | null };
-export type ChecksSummary = { passed: number; failed: number; pending: number; failing: string[] };
-
-const OK = new Set(["success", "neutral", "skipped"]);
-
-export function summarizeChecks(runs: CheckRun[]): ChecksSummary {
-  const summary: ChecksSummary = { passed: 0, failed: 0, pending: 0, failing: [] };
-  for (const run of runs) {
-    if (run.status !== "completed") summary.pending += 1;
-    else if (OK.has(run.conclusion ?? "")) summary.passed += 1;
-    else {
-      summary.failed += 1;
-      summary.failing.push(run.name);
 export type CheckRun = { name: string; status: string; conclusion: string | null; html_url?: string | null };
 // passed excludes skipped; pending is running + queued (anything not finished).
 export type ChecksSummary = {

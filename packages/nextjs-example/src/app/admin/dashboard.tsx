@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { AdminIssue, AdminPull, WaitingRun } from "./server";
-import { findPerson, peopleIndex, personIssueNumbers, type Person } from "./logic";
 import { checksDone, checksState, findPerson, peopleIndex, personIssueNumbers, type ChecksSummary, type Person } from "./logic";
 
 const CHECKS_REFRESH_MS = 30_000;
@@ -212,11 +211,6 @@ export default function Dashboard() {
                       {pull.author ?? "unknown"} · {pull.branch} → {pull.base} · updated {ago(pull.updatedAt)}
                       {pull.draft && <span className="issue-pill">draft</span>}
                     </div>
-                    <div className="admin-meta">
-                      <span className={pull.checks.failed ? "admin-bad" : pull.checks.pending ? "" : "admin-good"}>
-                        Checks: {pull.checks.passed} passed{pull.checks.failed ? `, ${pull.checks.failed} failed` : ""}{pull.checks.pending ? `, ${pull.checks.pending} running` : ""}
-                      </span>
-                      {" · "}
                     <ChecksProgress checks={pull.checks} waitingRuns={pull.waitingRuns.length} />
                     <div className="admin-meta">
                       Reviews: {Object.keys(pull.reviews).length ? Object.entries(pull.reviews).map(([login, state]) => `${login} ${state.toLowerCase().replace("_", " ")}`).join(", ") : "none"}
